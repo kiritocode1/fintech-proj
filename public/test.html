@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>FinEdge API Tester</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+			background: #f5f5f5;
+			padding: 20px;
+			color: #333;
+		}
+
+		.container {
+			max-width: 1200px;
+			margin: 0 auto;
+		}
+
+		h1 {
+			text-align: center;
+			margin-bottom: 30px;
+			color: #2c3e50;
+		}
+
+		.config {
+			background: white;
+			padding: 20px;
+			border-radius: 8px;
+			margin-bottom: 20px;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+		}
+
+		.config input {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			font-size: 14px;
+		}
+
+		.endpoint-section {
+			background: white;
+			padding: 20px;
+			border-radius: 8px;
+			margin-bottom: 20px;
+			box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+		}
+
+		.endpoint-section h2 {
+			margin-bottom: 15px;
+			color: #3498db;
+			font-size: 18px;
+		}
+
+		.method {
+			display: inline-block;
+			padding: 4px 8px;
+			border-radius: 4px;
+			font-size: 12px;
+			font-weight: bold;
+			margin-right: 10px;
+		}
+
+		.method.get {
+			background: #3498db;
+			color: white;
+		}
+
+		.method.post {
+			background: #2ecc71;
+			color: white;
+		}
+
+		.method.patch {
+			background: #f39c12;
+			color: white;
+		}
+
+		.method.delete {
+			background: #e74c3c;
+			color: white;
+		}
+
+		.form-group {
+			margin-bottom: 15px;
+		}
+
+		.form-group label {
+			display: block;
+			margin-bottom: 5px;
+			font-weight: 500;
+			font-size: 14px;
+		}
+
+		.form-group input,
+		.form-group select,
+		.form-group textarea {
+			width: 100%;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+			font-size: 14px;
+			font-family: inherit;
+		}
+
+		.form-group textarea {
+			resize: vertical;
+			min-height: 80px;
+		}
+
+		.form-row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 15px;
+		}
+
+		button {
+			background: #3498db;
+			color: white;
+			border: none;
+			padding: 12px 24px;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 14px;
+			font-weight: 500;
+			transition: background 0.2s;
+		}
+
+		button:hover {
+			background: #2980b9;
+		}
+
+		button:disabled {
+			background: #bdc3c7;
+			cursor: not-allowed;
+		}
+
+		.response {
+			margin-top: 15px;
+			padding: 15px;
+			background: #f8f9fa;
+			border-radius: 4px;
+			border-left: 4px solid #3498db;
+		}
+
+		.response pre {
+			background: #2c3e50;
+			color: #ecf0f1;
+			padding: 15px;
+			border-radius: 4px;
+			overflow-x: auto;
+			font-size: 13px;
+			line-height: 1.5;
+		}
+
+		.response.error {
+			border-left-color: #e74c3c;
+		}
+
+		.response.success {
+			border-left-color: #2ecc71;
+		}
+
+		.status {
+			display: inline-block;
+			padding: 4px 8px;
+			border-radius: 4px;
+			font-size: 12px;
+			font-weight: bold;
+			margin-bottom: 10px;
+		}
+
+		.status.success {
+			background: #2ecc71;
+			color: white;
+		}
+
+		.status.error {
+			background: #e74c3c;
+			color: white;
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>FinEdge API Tester</h1>
+
+		<div class="config">
+			<label for="baseUrl">Base URL:</label>
+			<input type="text" id="baseUrl" value="http://localhost:3000" />
+		</div>
+
+		<!-- Health Check -->
+		<div class="endpoint-section">
+			<h2><span class="method get">GET</span> /health</h2>
+			<button onclick="testHealth()">Test Health</button>
+			<div id="health-response"></div>
+		</div>
+
+		<!-- Create User -->
+		<div class="endpoint-section">
+			<h2><span class="method post">POST</span> /users</h2>
+			<div class="form-group">
+				<label>Name:</label>
+				<input type="text" id="userName" placeholder="John Doe" />
+			</div>
+			<div class="form-group">
+				<label>Email:</label>
+				<input type="email" id="userEmail" placeholder="john@example.com" />
+			</div>
+			<button onclick="createUser()">Create User</button>
+			<div id="user-response"></div>
+		</div>
+
+		<!-- Create Transaction -->
+		<div class="endpoint-section">
+			<h2><span class="method post">POST</span> /transactions</h2>
+			<div class="form-row">
+				<div class="form-group">
+					<label>User ID:</label>
+					<input type="text" id="transUserId" placeholder="user_123" />
+				</div>
+				<div class="form-group">
+					<label>Type:</label>
+					<select id="transType">
+						<option value="expense">Expense</option>
+						<option value="income">Income</option>
+					</select>
+				</div>
+			</div>
+			<div class="form-row">
+				<div class="form-group">
+					<label>Category:</label>
+					<input type="text" id="transCategory" placeholder="Food" />
+				</div>
+				<div class="form-group">
+					<label>Amount:</label>
+					<input type="number" id="transAmount" placeholder="50.00" step="0.01" />
+				</div>
+			</div>
+			<div class="form-group">
+				<label>Date:</label>
+				<input type="date" id="transDate" />
+			</div>
+			<div class="form-group">
+				<label>Description (optional):</label>
+				<textarea id="transDescription" placeholder="Transaction description"></textarea>
+			</div>
+			<button onclick="createTransaction()">Create Transaction</button>
+			<div id="create-trans-response"></div>
+		</div>
+
+		<!-- Get All Transactions -->
+		<div class="endpoint-section">
+			<h2><span class="method get">GET</span> /transactions</h2>
+			<div class="form-group">
+				<label>User ID (optional):</label>
+				<input type="text" id="getAllUserId" placeholder="Leave empty for all" />
+			</div>
+			<button onclick="getAllTransactions()">Get Transactions</button>
+			<div id="get-all-response"></div>
+		</div>
+
+		<!-- Get Single Transaction -->
+		<div class="endpoint-section">
+			<h2><span class="method get">GET</span> /transactions/:id</h2>
+			<div class="form-group">
+				<label>Transaction ID:</label>
+				<input type="text" id="getTransId" placeholder="trans_123" />
+			</div>
+			<button onclick="getTransaction()">Get Transaction</button>
+			<div id="get-trans-response"></div>
+		</div>
+
+		<!-- Update Transaction -->
+		<div class="endpoint-section">
+			<h2><span class="method patch">PATCH</span> /transactions/:id</h2>
+			<div class="form-group">
+				<label>Transaction ID:</label>
+				<input type="text" id="updateTransId" placeholder="trans_123" />
+			</div>
+			<div class="form-group">
+				<label>Update Data (JSON):</label>
+				<textarea id="updateData" placeholder='{"category": "Updated Category", "amount": 75.00}'></textarea>
+			</div>
+			<button onclick="updateTransaction()">Update Transaction</button>
+			<div id="update-response"></div>
+		</div>
+
+		<!-- Delete Transaction -->
+		<div class="endpoint-section">
+			<h2><span class="method delete">DELETE</span> /transactions/:id</h2>
+			<div class="form-group">
+				<label>Transaction ID:</label>
+				<input type="text" id="deleteTransId" placeholder="trans_123" />
+			</div>
+			<button onclick="deleteTransaction()">Delete Transaction</button>
+			<div id="delete-response"></div>
+		</div>
+
+		<!-- Get Summary -->
+		<div class="endpoint-section">
+			<h2><span class="method get">GET</span> /summary</h2>
+			<div class="form-group">
+				<label>User ID (optional):</label>
+				<input type="text" id="summaryUserId" placeholder="Leave empty for all" />
+			</div>
+			<button onclick="getSummary()">Get Summary</button>
+			<div id="summary-response"></div>
+		</div>
+	</div>
+
+	<script>
+		const baseUrl = () => document.getElementById(&apos;baseUrl&apos;).value;
+
+		function displayResponse(elementId, data, isError = false) {
+			const element = document.getElementById(elementId);
+			const statusClass = isError ? &apos;error&apos; : &apos;success&apos;;
+			const statusText = isError ? &apos;Error&apos; : &apos;Success&apos;;
+			element.innerHTML = `
+				<div class="response ${statusClass}">
+					<span class="status ${statusClass}">${statusText}</span>
+					<pre>${JSON.stringify(data, null, 2)}</pre>
+				</div>
+			`;
+		}
+
+		async function testHealth() {
+			try {
+				const response = await fetch(`${baseUrl()}/health`);
+				const data = await response.json();
+				displayResponse(&apos;health-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;health-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		async function createUser() {
+			try {
+				const name = document.getElementById(&apos;userName&apos;).value;
+				const email = document.getElementById(&apos;userEmail&apos;).value;
+
+				const response = await fetch(`${baseUrl()}/users`, {
+					method: &apos;POST&apos;,
+					headers: { &apos;Content-Type&apos;: &apos;application/json&apos; },
+					body: JSON.stringify({ name, email }),
+				});
+
+				const data = await response.json();
+				displayResponse(&apos;user-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;user-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		async function createTransaction() {
+			try {
+				const userId = document.getElementById(&apos;transUserId&apos;).value;
+				const type = document.getElementById(&apos;transType&apos;).value;
+				const category = document.getElementById(&apos;transCategory&apos;).value;
+				const amount = parseFloat(document.getElementById(&apos;transAmount&apos;).value);
+				const date = document.getElementById(&apos;transDate&apos;).value;
+				const description = document.getElementById(&apos;transDescription&apos;).value.trim();
+
+				const body = {
+					userId,
+					type,
+					category,
+					amount,
+					date,
+					...(description && { description }),
+				};
+
+				const response = await fetch(`${baseUrl()}/transactions`, {
+					method: &apos;POST&apos;,
+					headers: { &apos;Content-Type&apos;: &apos;application/json&apos; },
+					body: JSON.stringify(body),
+				});
+
+				const data = await response.json();
+				displayResponse(&apos;create-trans-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;create-trans-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		async function getAllTransactions() {
+			try {
+				const userId = document.getElementById(&apos;getAllUserId&apos;).value.trim();
+				const url = userId ? `${baseUrl()}/transactions?userId=${userId}` : `${baseUrl()}/transactions`;
+
+				const response = await fetch(url);
+				const data = await response.json();
+				displayResponse(&apos;get-all-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;get-all-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		async function getTransaction() {
+			try {
+				const id = document.getElementById(&apos;getTransId&apos;).value.trim();
+				if (!id) {
+					displayResponse(&apos;get-trans-response&apos;, { error: &apos;Transaction ID required&apos; }, true);
+					return;
+				}
+
+				const response = await fetch(`${baseUrl()}/transactions/${id}`);
+				const data = await response.json();
+				displayResponse(&apos;get-trans-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;get-trans-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		async function updateTransaction() {
+			try {
+				const id = document.getElementById(&apos;updateTransId&apos;).value.trim();
+				const updateData = document.getElementById(&apos;updateData&apos;).value.trim();
+
+				if (!id) {
+					displayResponse(&apos;update-response&apos;, { error: &apos;Transaction ID required&apos; }, true);
+					return;
+				}
+
+				let body;
+				try {
+					body = updateData ? JSON.parse(updateData) : {};
+				} catch (e) {
+					displayResponse(&apos;update-response&apos;, { error: &apos;Invalid JSON&apos; }, true);
+					return;
+				}
+
+				const response = await fetch(`${baseUrl()}/transactions/${id}`, {
+					method: &apos;PATCH&apos;,
+					headers: { &apos;Content-Type&apos;: &apos;application/json&apos; },
+					body: JSON.stringify(body),
+				});
+
+				const data = await response.json();
+				displayResponse(&apos;update-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;update-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		async function deleteTransaction() {
+			try {
+				const id = document.getElementById(&apos;deleteTransId&apos;).value.trim();
+				if (!id) {
+					displayResponse(&apos;delete-response&apos;, { error: &apos;Transaction ID required&apos; }, true);
+					return;
+				}
+
+				const response = await fetch(`${baseUrl()}/transactions/${id}`, {
+					method: &apos;DELETE&apos;,
+				});
+
+				const data = await response.json();
+				displayResponse(&apos;delete-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;delete-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		async function getSummary() {
+			try {
+				const userId = document.getElementById(&apos;summaryUserId&apos;).value.trim();
+				const url = userId ? `${baseUrl()}/summary?userId=${userId}` : `${baseUrl()}/summary`;
+
+				const response = await fetch(url);
+				const data = await response.json();
+				displayResponse(&apos;summary-response&apos;, data, !response.ok);
+			} catch (error) {
+				displayResponse(&apos;summary-response&apos;, { error: error.message }, true);
+			}
+		}
+
+		// Set today&apos;s date as default
+		document.getElementById(&apos;transDate&apos;).valueAsDate = new Date();
+	</script>
+</body>
+</html>
+
